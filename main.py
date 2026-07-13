@@ -205,10 +205,13 @@ def main():
 
     results = process_all_tasks(tasks, ollama, fireworks)
 
-    # ── Format output (mapping task IDs to answers) ───
-    output = {}
+    # ── Format output (array of objects as specified by rules) ───
+    output = []
     for r in results:
-        output[r["task_id"]] = r["answer"]
+        output.append({
+            "task_id": r["task_id"],
+            "answer": r["answer"],
+        })
 
     # ── Save results ──────────────────────────────────────────────────
     try:
