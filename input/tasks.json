@@ -1,0 +1,10 @@
+[
+  { "task_id": "t1", "prompt": "What is 424 + 686?" },
+  { "task_id": "t2", "prompt": "An item costs $71. It has a 30% discount applied, then 8% sales tax is added to the discounted price. What is the final price, rounded to 2 decimal places?" },
+  { "task_id": "t3", "prompt": "Pipe A can fill a pool in 6 hours. Pipe B can fill the same pool in 4 hours. If both pipes are opened together, how many hours will it take to fill the pool? Answer as a decimal rounded to 1 decimal place." },
+  { "task_id": "t4", "prompt": "A price is increased by 20%, then decreased by 20%, then increased by 10%. If the original price was $200, what is the final price?" },
+  { "task_id": "t5", "prompt": "You invest $1000. In year 1 it grows by 5%, in year 2 by 8%, in year 3 it shrinks by 3%. What is the final amount, rounded to 2 decimal places?" },
+  { "task_id": "t6", "prompt": "A tank starts with 480 liters. It drains at 8 liters per minute for 15 minutes, then is refilled at 12 liters per minute for 20 minutes, then drains again at 5 liters per minute for 10 minutes. How many liters are in the tank now?" },
+  { "task_id": "t7", "prompt": "Classify the sentiment of this review and justify it in one sentence: \"This laptop's battery easily lasts a full workday, and the screen is gorgeous.\"" },
+  { "task_id": "t8", "prompt": "What is photosynthesis? Explain in one or two sentences." }
+]

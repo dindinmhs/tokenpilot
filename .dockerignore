@@ -1,0 +1,15 @@
+__pycache__
+*.pyc
+*.pyo
+.env
+.env.*
+!.env.example
+input/
+output/
+demo/
+test_*.py
+queries_raw.json
+*.md
+!requirements.txt
+.git
+.gitignore

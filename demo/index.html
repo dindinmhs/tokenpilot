@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TokenPilot — Smart AI Agent Router for AMD Hackathon. Intelligently routes tasks between local and cloud models for maximum accuracy with minimum API tokens.">
+    <title>TokenPilot — Smart AI Agent Router</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+</head>
+<body>
+    <!-- Animated background -->
+    <div class="bg-mesh"></div>
+    <div class="bg-grid"></div>
+
+    <div class="app" id="app">
+        <!-- ── Header ──────────────────────────────────────────────── -->
+        <header class="header">
+            <div class="header__logo">
+                <div class="header__icon">🚀</div>
+                <h1 class="header__title">TokenPilot</h1>
+            </div>
+            <p class="header__subtitle">
+                Smart AI Agent Router — Maximize accuracy, minimize API tokens.
+                Routes tasks between local models and cloud APIs intelligently.
+            </p>
+            <div class="header__badge">
+                <span>AMD Hackathon — Track 1</span>
+            </div>
+        </header>
+
+        <!-- ── Stats Dashboard ─────────────────────────────────────── -->
+        <section class="stats-grid" id="statsGrid">
+            <div class="stat-card stat-card--blue">
+                <div class="stat-card__label">Total Tasks</div>
+                <div class="stat-card__value" id="statTotal">0</div>
+                <div class="stat-card__detail">Loaded from input</div>
+            </div>
+            <div class="stat-card stat-card--mint">
+                <div class="stat-card__label">Local / Deterministic</div>
+                <div class="stat-card__value" id="statLocal">0</div>
+                <div class="stat-card__detail">Zero API tokens</div>
+            </div>
+            <div class="stat-card stat-card--amber">
+                <div class="stat-card__label">API Calls</div>
+                <div class="stat-card__value" id="statAPI">0</div>
+                <div class="stat-card__detail">Fireworks AI</div>
+            </div>
+            <div class="stat-card stat-card--purple">
+                <div class="stat-card__label">Token Savings</div>
+                <div class="stat-card__value" id="statSavings">0%</div>
+                <div class="stat-card__detail">vs all-API approach</div>
+            </div>
+        </section>
+
+        <!-- ── Configuration ───────────────────────────────────────── -->
+        <section class="config-section">
+            <h2 class="section-title">
+                <span class="section-title__icon">⚙️</span>
+                Configuration
+            </h2>
+            <div class="input-card">
+                <div class="config-grid">
+                    <div class="config-field">
+                        <label class="config-field__label" for="configApiKey">Fireworks API Key</label>
+                        <input type="password" class="config-field__input" id="configApiKey"
+                               placeholder="sk-..." autocomplete="off">
+                    </div>
+                    <div class="config-field">
+                        <label class="config-field__label" for="configBaseUrl">Base URL</label>
+                        <input type="text" class="config-field__input" id="configBaseUrl"
+                               value="https://api.fireworks.ai/inference/v1" placeholder="https://api.fireworks.ai/inference/v1">
+                    </div>
+                    <div class="config-field">
+                        <label class="config-field__label" for="configModels">Allowed Models (comma-separated)</label>
+                        <input type="text" class="config-field__input" id="configModels"
+                               value="accounts/fireworks/models/minimax-m3,accounts/fireworks/models/kimi-k2p7-code">
+                    </div>
+                    <div class="config-field">
+                        <label class="config-field__label" for="configBackend">Backend URL</label>
+                        <input type="text" class="config-field__input" id="configBackend"
+                               value="http://localhost:5000" placeholder="http://localhost:5000">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Input Section ───────────────────────────────────────── -->
+        <section class="input-section">
+            <h2 class="section-title">
+                <span class="section-title__icon">📥</span>
+                Input Tasks
+            </h2>
+            <div class="input-card">
+                <div class="input-card__actions">
+                    <button class="btn btn--primary" id="btnLoadSample" onclick="loadSampleTasks()">
+                        📋 Load Sample Tasks
+                    </button>
+                    <button class="btn btn--secondary" id="btnLoadFile" onclick="document.getElementById('fileInput').click()">
+                        📂 Load from File
+                    </button>
+                    <button class="btn btn--success" id="btnProcess" onclick="processAllTasks()" disabled>
+                        ▶ Process Tasks
+                    </button>
+                    <button class="btn btn--secondary" id="btnClear" onclick="clearAll()">
+                        🗑️ Clear
+                    </button>
+                    <input type="file" id="fileInput" accept=".json" style="display:none" onchange="loadFromFile(event)">
+                </div>
+                <textarea class="input-textarea" id="inputArea"
+                    placeholder='Paste task JSON here, e.g.:
+[
+  { "task_id": "t1", "prompt": "What is the capital of France?" },
+  { "task_id": "t2", "prompt": "What is 42 + 58?" }
+]'></textarea>
+                <div class="progress-bar" id="progressBar" style="display:none">
+                    <div class="progress-bar__fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Routing Visualization ───────────────────────────────── -->
+        <section class="routing-section" id="routingSection" style="display:none">
+            <h2 class="section-title">
+                <span class="section-title__icon">🔀</span>
+                Routing Breakdown
+            </h2>
+            <div class="routing-bar" id="routingBar">
+                <div class="routing-bar__segment routing-bar__segment--deterministic" id="routeDetBar" style="width: 0%"></div>
+                <div class="routing-bar__segment routing-bar__segment--local" id="routeLocalBar" style="width: 0%"></div>
+                <div class="routing-bar__segment routing-bar__segment--api" id="routeApiBar" style="width: 0%"></div>
+            </div>
+            <div class="routing-legend">
+                <div class="routing-legend__item">
+                    <div class="routing-legend__dot routing-legend__dot--deterministic"></div>
+                    <span>Deterministic (Python) — <strong id="routeDetCount">0</strong> tasks</span>
+                </div>
+                <div class="routing-legend__item">
+                    <div class="routing-legend__dot routing-legend__dot--local"></div>
+                    <span>Local (Qwen 2.5 3B) — <strong id="routeLocalCount">0</strong> tasks</span>
+                </div>
+                <div class="routing-legend__item">
+                    <div class="routing-legend__dot routing-legend__dot--api"></div>
+                    <span>API (Fireworks) — <strong id="routeApiCount">0</strong> tasks</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Category Breakdown ──────────────────────────────────── -->
+        <section class="breakdown-section" id="breakdownSection" style="display:none">
+            <h2 class="section-title">
+                <span class="section-title__icon">📊</span>
+                Category Breakdown
+            </h2>
+            <div class="breakdown-grid" id="breakdownGrid"></div>
+        </section>
+
+        <!-- ── Results ─────────────────────────────────────────────── -->
+        <section class="results-section" id="resultsSection">
+            <h2 class="section-title">
+                <span class="section-title__icon">📤</span>
+                Results
+                <span id="resultsCount" style="font-size:0.8rem; color:var(--text-muted); font-weight:400; margin-left:0.5rem"></span>
+            </h2>
+            <div class="task-list" id="taskList">
+                <div class="empty-state">
+                    <div class="empty-state__icon">🎯</div>
+                    <div class="empty-state__text">
+                        Load tasks and click "Process Tasks" to see results.<br>
+                        Tasks are intelligently routed to minimize API token usage.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── Footer ──────────────────────────────────────────────── -->
+        <footer class="footer">
+            <p>TokenPilot — Built for AMD Hackathon Track 1</p>
+            <p style="margin-top:0.25rem">Hybrid AI Router: Local Ollama + Fireworks API</p>
+        </footer>
+    </div>
+
+    <!-- Toast container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
